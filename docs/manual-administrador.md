@@ -195,7 +195,19 @@ Acceda a `/admin/` con su cuenta de superusuario.
 
 ### Cambiar contraseña
 
-En la pantalla de edición del usuario haga clic en **Este formulario de cambio de contraseña**.
+En la pantalla de edición del usuario haga clic en **Este formulario de cambio de contraseña**. La contraseña que usted asigne es temporal: el sistema exige cambiarla al entrar.
+
+Las contraseñas vencen cada 90 días. Cada usuario cambia la suya con el ícono ⚿ junto a su nombre.
+
+### Anular todas las contraseñas (filtración)
+
+Genera una contraseña temporal por usuario activo y cierra todas las sesiones. Sin `--confirmar` solo informa; `--usuario <nombre>` lo limita a uno. Entregue las temporales por un canal seguro y borre el archivo.
+
+```bash
+(umask 077; docker exec despacha-web-1 python manage.py caducar_claves --confirmar > /root/claves-temporales.txt)
+```
+
+Si restaura un respaldo anterior a la filtración, repita el comando: el respaldo trae las contraseñas viejas.
 
 ### Desactivar un usuario
 

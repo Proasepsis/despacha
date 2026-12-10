@@ -1,4 +1,8 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.models import User
+
+from .claves import RestablecerClaveForm
 from .models import ParametroSalida, ReglaClasificacion, NotificacionDestinatarios
 
 
@@ -31,3 +35,11 @@ class NotificacionDestinatariosAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return _es_admin(request.user)
+
+
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class UsuarioAdmin(UserAdmin):
+    change_password_form = RestablecerClaveForm

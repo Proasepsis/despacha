@@ -32,6 +32,8 @@ INSTALLED_APPS = [
     "api_vigia",
 ]
 
+# Sin core.claves.ClaveVigenteMiddleware: los usuarios de prueba no tienen fecha de cambio.
+# core/tests/test_claves.py lo activa.
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",

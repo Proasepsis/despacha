@@ -20,7 +20,7 @@
 
 ## 1. Acceso al sistema
 
-Ingrese a la URL del sistema con el usuario y contraseña que le asignó el administrador.
+Ingrese a la URL del sistema con el usuario y contraseña que le asignó el administrador. La primera vez, y luego cada 90 días, el sistema le pedirá cambiarla. También puede hacerlo cuando quiera con el ícono ⚿ junto a su nombre.
 
 ![Pantalla de inicio de sesión](./imagenes/op-login.png)
 
