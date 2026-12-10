@@ -743,7 +743,8 @@
         </div>
         <div class="user-row">
             <div class="user-avatar">{{ user.username|first|upper }}</div>
-            <span class="user-name">{{ user.username }}</span>
+            <a class="user-name" href="{% url 'cambiar_clave' %}" title="Cambiar contraseña" style="text-decoration:none;">{{ user.username }}</a>
+            <a class="logout-btn" href="{% url 'cambiar_clave' %}" title="Cambiar contraseña" aria-label="Cambiar contraseña" style="text-decoration:none;">⚿</a>
             <form method="post" action="{% url 'logout' %}" style="display:inline;">
                 {% csrf_token %}
                 <button type="submit" class="logout-btn" title="Cerrar sesión">⇥</button>

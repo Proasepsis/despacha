@@ -160,6 +160,7 @@ class Auditoria(models.Model):
         ("creacion", "Creación"),
         ("inactivacion", "Inactivación"),
         ("login_fallido", "Login fallido"),
+        ("cambio_clave", "Cambio de contraseña"),
         ("notificacion_fallida", "Notificación fallida"),
     ]
 

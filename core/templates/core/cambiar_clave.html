@@ -1,0 +1,24 @@
+{% extends "cortes/base.html" %}
+{% block title %}Cambiar contraseña — Despacha{% endblock %}
+{% block content %}
+<div style="max-width:420px;">
+    <h1 style="margin-bottom:1rem;">Cambiar contraseña</h1>
+    {% if vencida %}
+    <div class="msg msg-warning" role="alert">Su contraseña venció o es temporal. Cámbiela para continuar.</div>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+        <div class="form-group">
+            {{ field.label_tag }}
+            {{ field }}
+            {% for error in field.errors %}<div role="alert" style="color:var(--danger);font-size:13px;">{{ error }}</div>{% endfor %}
+            {% if field.help_text %}<div style="color:var(--text-soft);font-size:13px;">{{ field.help_text|safe }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <p style="color:var(--text-soft);font-size:13px;margin-bottom:1rem;">La contraseña vence cada {{ dias }} días.</p>
+        <button type="submit" class="btn btn-primary">Cambiar contraseña</button>
+    </form>
+</div>
+{% endblock %}
