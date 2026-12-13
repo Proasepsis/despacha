@@ -1,6 +1,14 @@
+# Común a db y web: registros al diario del sistema (journald del servidor los guarda 3 meses),
+# sin escalar privilegios dentro del contenedor.
+x-base: &base
+  logging: {driver: journald, options: {tag: "{{.Name}}"}}
+  security_opt: ["no-new-privileges:true"]
+
 services:
   db:
+    <<: *base
     image: postgres:17-alpine
+    mem_limit: 1g
     environment:
       POSTGRES_DB: ${DB_NAME:-despacha}
       POSTGRES_USER: ${DB_USER:-despacha}
@@ -18,7 +26,9 @@ services:
       - despacha_net
 
   web:
+    <<: *base
     image: ${WEB_IMAGE:-despacha-web}
+    mem_limit: 1536m  # usa ~400 MB; el tope evita que un descontrol tumbe Abacus u Odoo
     build: .
     env_file:
       - ${ENV_FILE:-.env}
