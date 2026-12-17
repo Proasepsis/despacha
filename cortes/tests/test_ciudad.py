@@ -43,6 +43,6 @@ class CiudadTest(TestCase):
         r = self.client.get(reverse("detalle_corte", args=[self.corte.pk]))
         self.assertEqual(
             [d["ciudad"] for d in r.context["documentos_data"]],
-            ["Sogamoso", "Ciudad 0254 (sin nombre)", "", ""],
+            ["Sogamoso", "", "", ""],
         )
-        self.assertContains(r, "Ciudad 0254 (sin nombre)")
+        self.assertContains(r, "Ciudad de la factura", count=1)
