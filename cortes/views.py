@@ -17,6 +17,7 @@ from django.db.models import Count
 
 from cortes.models import Corte, Documento, Linea, PresenciaCorte
 from cortes.forms import CargarCorteForm
+from productos.models import Ciudad
 from integraciones_siigo import solicitudes
 from integraciones_siigo.forms import SolicitudForm
 from integraciones_siigo.models import IngestionSiigo, SolicitudExtraccion
@@ -287,6 +288,8 @@ class DetalleCorteView(LoginRequiredMixin, DetailView):
         for otro in otros:
             ya_subidos.setdefault((otro.factura, otro.tipo_comprobante), []).append(otro.corte)
 
+        ciudades = dict(Ciudad.objects.values_list("codigo", "nombre"))
+
         docs_data = []
         for doc in documentos:
             lineas_data = []
@@ -309,6 +312,9 @@ class DetalleCorteView(LoginRequiredMixin, DetailView):
                 "nit": doc.nit,
                 "cliente_nombre": doc.cliente.nombre if doc.cliente_id else "",
                 "sucursal": doc.sucursal,
+                # La de la factura; 0000 es "sin ciudad" en SIIGO
+                "ciudad": "" if not doc.codigo_ciudad.strip("0") else
+                ciudades.get(doc.codigo_ciudad) or f"Ciudad {doc.codigo_ciudad} (sin nombre)",
                 "tipo_comprobante": doc.tipo_comprobante,
                 "clasificador1": doc.clasificador1,
                 "observaciones": doc.observaciones,

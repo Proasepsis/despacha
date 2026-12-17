@@ -34,3 +34,15 @@ class CiudadTest(TestCase):
         self.assertEqual((doc.codigo_ciudad, doc.ciudad), ("0320", None))
         hijo = partir_documento(doc, [doc.lineas.first().pk], self.usuario)
         self.assertEqual(hijo.codigo_ciudad, "0320")
+
+    def test_el_detalle_muestra_la_ciudad_de_la_factura(self):
+        Ciudad.objects.create(codigo="0320", nombre="Sogamoso")
+        for factura, codigo in (("1", "0320"), ("2", "0254"), ("3", "0000"), ("4", "")):
+            Documento.objects.create(corte=self.corte, factura=factura, codigo_ciudad=codigo)
+        self.client.force_login(self.usuario)
+        r = self.client.get(reverse("detalle_corte", args=[self.corte.pk]))
+        self.assertEqual(
+            [d["ciudad"] for d in r.context["documentos_data"]],
+            ["Sogamoso", "Ciudad 0254 (sin nombre)", "", ""],
+        )
+        self.assertContains(r, "Ciudad 0254 (sin nombre)")
