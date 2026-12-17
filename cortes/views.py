@@ -324,9 +324,8 @@ class DetalleCorteView(LoginRequiredMixin, DetailView):
                 "nit": doc.nit,
                 "cliente_nombre": doc.cliente.nombre if doc.cliente_id else "",
                 "sucursal": doc.sucursal,
-                # La de la factura; 0000 es "sin ciudad" en SIIGO
-                "ciudad": "" if not doc.codigo_ciudad.strip("0") else
-                ciudades.get(doc.codigo_ciudad) or f"Ciudad {doc.codigo_ciudad} (sin nombre)",
+                # La de la factura; si el código no tiene nombre en el maestro, no se muestra
+                "ciudad": ciudades.get(doc.codigo_ciudad, ""),
                 "tipo_comprobante": doc.tipo_comprobante,
                 "clasificador1": doc.clasificador1,
                 "observaciones": doc.observaciones,
