@@ -24,7 +24,10 @@ class Producto(models.Model):
 class Ciudad(models.Model):
     codigo = models.CharField(max_length=20, primary_key=True)
     nombre = models.CharField(max_length=100)
-    nombre_archivo = models.CharField(max_length=100)
+    nombre_archivo = models.CharField(
+        max_length=100, blank=True, default="",
+        help_text="Hoja del XLS para esta ciudad. Vacío: sale en la ciudad por defecto.",
+    )
     activo = models.BooleanField(default=True)
 
     class Meta:
