@@ -101,6 +101,8 @@ class Documento(models.Model):
         blank=True,
         on_delete=models.PROTECT,
     )
+    # Código de ciudad tal como viene en la factura, esté o no en el maestro de ciudades
+    codigo_ciudad = models.CharField(max_length=20, blank=True, default="")
     clasificador1 = models.CharField(max_length=20, default="EMBALAR")
     observaciones = models.CharField(max_length=20, default="PRIORIDAD")
     subsanar_novedad = models.BooleanField(default=False)

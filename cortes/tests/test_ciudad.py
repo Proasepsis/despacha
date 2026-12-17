@@ -4,8 +4,12 @@ from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
 
+from core.adaptadores.api_siigo.convertir import filas_a_documentos_internos
 from cortes.models import Corte, Documento
 from cortes.servicios.generar_archivo import ciudad_salida
+from cortes.servicios.procesar import procesar_documentos_internos
+from cortes.servicios.split import partir_documento
+from integraciones_siigo.tests.test_cargar_ingesta import _fila
 from productos.models import Ciudad
 
 
@@ -22,3 +26,11 @@ class CiudadTest(TestCase):
         ciudad = Ciudad.objects.create(codigo="0320", nombre="Sogamoso")
         doc = Documento(corte=self.corte, factura="58911", ciudad=ciudad)
         self.assertEqual(ciudad_salida(doc, {"ciudad_default": "BOGOTA"}), "BOGOTA")
+
+    def test_guarda_el_codigo_de_la_factura_aunque_no_este_en_el_maestro(self):
+        filas = [{**_fila("58911"), "codigo_ciudad": "0320", "cantidad": n} for n in (1, 2)]
+        procesar_documentos_internos(self.corte, filas_a_documentos_internos(filas))
+        doc = self.corte.documentos.get()
+        self.assertEqual((doc.codigo_ciudad, doc.ciudad), ("0320", None))
+        hijo = partir_documento(doc, [doc.lineas.first().pk], self.usuario)
+        self.assertEqual(hijo.codigo_ciudad, "0320")

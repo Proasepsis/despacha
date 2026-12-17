@@ -52,6 +52,7 @@ def partir_documento(
         sucursal=documento_origen.sucursal,
         cliente=documento_origen.cliente,
         ciudad=documento_origen.ciudad,
+        codigo_ciudad=documento_origen.codigo_ciudad,
         clasificador1=documento_origen.clasificador1,
         observaciones=documento_origen.observaciones,
         creado_por_split_de=documento_origen,
