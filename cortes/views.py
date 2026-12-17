@@ -30,7 +30,7 @@ from cortes.servicios.cargar import (
     ErrorCombinacionFechaCorte,
     ErrorSugerirAdicional,
 )
-from cortes.servicios.cargar_ingesta import FORMATO_API_SIIGO, cargar_ingesta, previa_por_serie
+from cortes.servicios.cargar_ingesta import FORMATO_API_SIIGO, cargar_ingesta, por_confirmar, previa_por_serie
 from cortes.servicios.bloqueo import liberar_bloqueo
 from cortes.servicios.split import partir_documento, deshacer_split
 from cortes.servicios.auditoria import registrar_auditoria
@@ -168,12 +168,23 @@ class CargarCorteView(LoginRequiredMixin, EsFacturacionOAdminMixin, View):
         if not form.is_valid():
             return self._render(request, form)
 
+        pendientes = []
         try:
             formato_origen = form.cleaned_data["formato_origen"]
             numero_corte = int(form.cleaned_data["numero_corte"])
             es_adicional = form.cleaned_data.get("es_adicional", False)
 
             if formato_origen == FORMATO_API_SIIGO:
+                pendientes = por_confirmar(
+                    form.cleaned_data["ingestion"], numero_corte,
+                    form.cleaned_data.get("dia_completo", False), form.desde_consecutivo(),
+                )
+                vistos, incluir = set(request.POST.getlist("visto")), set(request.POST.getlist("incluir"))
+                for p in pendientes:
+                    if p["token"] in vistos:
+                        p["marcada"] = p["token"] in incluir
+                if any(p["token"] not in vistos for p in pendientes):
+                    return self._render(request, form, por_confirmar=pendientes, preguntar=True)
                 corte, resultado = cargar_ingesta(
                     ingestion=form.cleaned_data["ingestion"],
                     usuario=request.user,
@@ -181,6 +192,7 @@ class CargarCorteView(LoginRequiredMixin, EsFacturacionOAdminMixin, View):
                     es_adicional=es_adicional,
                     dia_completo=form.cleaned_data.get("dia_completo", False),
                     desde_consecutivo=form.desde_consecutivo(),
+                    incluir=incluir,
                 )
             else:
                 corte, resultado = cargar_archivo(
@@ -192,18 +204,18 @@ class CargarCorteView(LoginRequiredMixin, EsFacturacionOAdminMixin, View):
                 )
         except ErrorDuplicado as e:
             form.add_error(None, str(e))
-            return self._render(request, form)
+            return self._render(request, form, por_confirmar=pendientes)
         except ErrorValidacionAdaptador as e:
             form.add_error("archivo", str(e))
-            return self._render(request, form)
+            return self._render(request, form, por_confirmar=pendientes)
         except ErrorSugerirAdicional as e:
-            return self._render(request, form, sugerir_adicional=True, msg_sugerencia=str(e))
+            return self._render(request, form, sugerir_adicional=True, msg_sugerencia=str(e), por_confirmar=pendientes)
         except ErrorCombinacionFechaCorte as e:
             form.add_error(None, str(e))
-            return self._render(request, form)
+            return self._render(request, form, por_confirmar=pendientes)
         except ErrorCarga as e:
             form.add_error(None, str(e))
-            return self._render(request, form)
+            return self._render(request, form, por_confirmar=pendientes)
 
         return redirect("lista_cortes")
 

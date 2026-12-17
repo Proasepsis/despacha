@@ -603,8 +603,10 @@ class CargaDeSolicitudTests(Base, TestCase):
         grupo = Group.objects.get_or_create(name="facturacion")[0]
         self.user.groups.add(grupo)
         self.client.force_login(self.user)
-        r = self.client.post(reverse("cargar_corte"), {
-            "formato_origen": "API_SIIGO", "ingestion": ingesta.pk, "numero_corte": "1",
-        })
+        datos = {"formato_origen": "API_SIIGO", "ingestion": ingesta.pk, "numero_corte": "1"}
+        r = self.client.post(reverse("cargar_corte"), datos)  # pregunta por las de otra franja
+        self.assertFalse(Corte.objects.exists())
+        datos["visto"] = [p["token"] for p in r.context["por_confirmar"]]
+        r = self.client.post(reverse("cargar_corte"), datos)
         self.assertEqual(r.status_code, 302)
         self.assertTrue(Corte.objects.filter(numero_corte=1, fecha=date(2026, 9, 30)).exists())
