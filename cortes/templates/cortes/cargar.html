@@ -23,6 +23,23 @@
         <div class="msg msg-error">{{ form.non_field_errors }}</div>
         {% endif %}
 
+        {% if por_confirmar %}
+        <div id="por-confirmar" role="group" aria-labelledby="por-confirmar-titulo" class="msg msg-warning" style="display:block;margin-bottom:1rem;outline:none;" {% if preguntar %}tabindex="-1" autofocus{% endif %}>
+            <p id="por-confirmar-titulo" style="font-weight:600;">Revisa estas facturas antes de cargar</p>
+            <p style="margin:.3rem 0 .6rem;font-size:13px;">Marca las que quieres incluir en este corte y vuelve a pulsar «Cargar y procesar».</p>
+            {% for p in por_confirmar %}
+            <input type="hidden" name="visto" value="{{ p.token }}">
+            <label style="display:flex;align-items:baseline;gap:.5rem;font:inherit;font-size:13px;letter-spacing:normal;text-transform:none;color:var(--text);cursor:pointer;margin:.35rem 0;">
+                <input type="checkbox" name="incluir" value="{{ p.token }}" style="width:auto;"{% if p.marcada %} checked{% endif %}>
+                <span><strong>{{ p.tipo }} {{ p.factura }}</strong>{% if p.hora %} ({{ p.hora|date:"d/m H:i" }}){% endif %}:
+                {% if p.cambio %}ya está en {{ p.cortes }}, pero <strong>cambiaron sus líneas en SIIGO</strong>. Revísala.
+                {% elif p.motivo == "cargada" %}ya está en {{ p.cortes }}.
+                {% else %}es de otra franja horaria y no está en ningún corte.{% endif %}</span>
+            </label>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         <div class="form-group">
             <label for="{{ form.formato_origen.id_for_label }}">Formato</label>
             {{ form.formato_origen }}
@@ -69,7 +86,7 @@
             <ul class="errorlist">{% for e in form.ingestion.errors %}<li>{{ e }}</li>{% endfor %}</ul>
             {% endif %}
             <label style="display:flex;align-items:center;gap:.4rem;font-size:13px;cursor:pointer;margin:.75rem 0 0;">
-                <input type="checkbox" name="dia_completo" id="{{ form.dia_completo.id_for_label }}" style="width:auto;">
+                <input type="checkbox" name="dia_completo" id="{{ form.dia_completo.id_for_label }}" style="width:auto;"{% if form.dia_completo.value %} checked{% endif %}>
                 {{ form.dia_completo.label }}
             </label>
             <p style="margin-top:.3rem;font-size:12px;color:var(--text-muted);">{{ form.dia_completo.help_text }}</p>
@@ -102,7 +119,7 @@
 
         <div class="form-group" style="display:flex;align-items:center;gap:.75rem;">
             <label style="display:flex;align-items:center;gap:.4rem;font-size:13px;cursor:pointer;margin:0;">
-                <input type="checkbox" name="es_adicional" id="{{ form.es_adicional.id_for_label }}" style="width:auto;"{% if sugerir_adicional %} checked{% endif %}>
+                <input type="checkbox" name="es_adicional" id="{{ form.es_adicional.id_for_label }}" style="width:auto;"{% if sugerir_adicional or form.es_adicional.value %} checked{% endif %}>
                 Es adicional
             </label>
         </div>
