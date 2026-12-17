@@ -68,6 +68,7 @@ def procesar_documentos_internos(
             codigo_comprobante=doc_interno.codigo_comprobante,
             sucursal=doc_interno.sucursal[:20],
             ciudad=ciudad,
+            codigo_ciudad=doc_interno.codigo_ciudad[:20],
         )
         documentos_a_crear.append(doc)
 
